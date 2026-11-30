@@ -87,8 +87,26 @@ URLs as long-term assets.
 ## Language notes
 
 Pass request parameters as associative arrays with snake_case keys. The
-available resources are `textToVideo`, `createAudio`, `createCharacter`. Keep `RUNAPI_API_KEY` in the environment
+available resources are `textToVideo`, `extendVideo`, `createAudio`, `createCharacter`. Keep `RUNAPI_API_KEY` in the environment
 or your secret manager; never commit API keys or callback secrets.
+
+## Flash 1.2 generation and continuation
+
+Flash 1.2 uses `model=gemini-omni-flash-1-2` and an integer `duration_seconds` from 3 through 15 for generation. Omit `duration_seconds` when editing with `reference_video_urls`; output duration follows the source video. When supplying both first and last frames, generation accepts 3 through 10 seconds. It accepts `reference_image_urls` with up to 6 images and `reference_video_urls` with up to 1 video. Images count as one reference slot and a video counts as two, with at most 7 slots total. Up to 2 account-owned `character_ids` consume no reference slots. Frame inputs cannot accompany reference inputs or characters. `aspect_ratio` also accepts `auto`, and `seed` is an integer from 10000 through 99999.
+
+Continuation uses a completed Flash 1.2 generation or continuation task owned by your account. The source must be at most 15 seconds long at 360p or 720p. `duration_seconds` adds 3 through 10 seconds, and `reference_image_urls` accepts up to 3 images. The result contains the full original video plus the added segment. Retrieve its status with the continuation resource's `get` method.
+
+```php
+$source = $client->textToVideo->run([
+    'model' => 'gemini-omni-flash-1-2', 'prompt' => 'A paper airplane glides across a studio',
+    'duration_seconds' => 7, 'output_resolution' => '720p',
+]);
+$continued = $client->extendVideo->run([
+    'model' => 'gemini-omni-flash-1-2', 'source_task_id' => $source->id,
+    'prompt' => 'Follow the airplane to the window', 'duration_seconds' => 3,
+]);
+```
+
 
 ## Links
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.5.0](https://github.com/runapi-ai/gemini-omni-php/releases/tag/v0.5.0) - 2026-11-30
+
+### Added
+- Support Flash 1.2 generation, reference video editing, reusable characters, and continuation of completed videos with task polling.
+
+
 ## [v0.4.0](https://github.com/runapi-ai/gemini-omni-php/releases/tag/v0.4.0) - 2026-09-30
 
 ### Changed

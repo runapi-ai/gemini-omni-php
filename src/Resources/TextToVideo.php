@@ -31,6 +31,7 @@ readonly class TextToVideo extends TypedConfiguredResource
      *   model?: string,
      *   output_resolution?: string,
      *   reference_image_urls?: list<string>,
+     *   reference_video_urls?: list<string>,
      *   seed?: int,
      *   video_list?: list<array{url: string, start: int, ends: int}>
      * } $params
@@ -66,6 +67,7 @@ readonly class TextToVideo extends TypedConfiguredResource
      *   model?: string,
      *   output_resolution?: string,
      *   reference_image_urls?: list<string>,
+     *   reference_video_urls?: list<string>,
      *   seed?: int,
      *   video_list?: list<array{url: string, start: int, ends: int}>
      * } $params

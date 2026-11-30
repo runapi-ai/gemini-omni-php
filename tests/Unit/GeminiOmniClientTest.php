@@ -19,6 +19,31 @@ use RunApi\GeminiOmni\Resources\TextToVideo;
 
 final class GeminiOmniClientTest extends TestCase
 {
+    public function testFlash12GenerationAndContinuation(): void
+    {
+        $transport = new QueueHttpClient([
+            new Response(200, [], '{"id":"source","status":"processing"}'),
+            new Response(200, [], '{"id":"continued","status":"processing"}'),
+            new Response(200, [], '{"id":"continued","status":"completed","videos":[{"url":"https://file.runapi.ai/full.mp4"}]}')]);
+        $client = new GeminiOmniClient(new ClientOptions(apiKey: 'k', httpClient: $transport, maxRetries: 0));
+        $client->textToVideo->create([
+            'model' => 'gemini-omni-flash-1-2', 'prompt' => 'Edit the lighting',
+            'reference_video_urls' => ['https://file.runapi.ai/source.mp4'], 'character_ids' => ['character-1'],
+            'seed' => 12345, 'aspect_ratio' => 'auto']);
+        $result = $client->extendVideo->run([
+            'model' => 'gemini-omni-flash-1-2', 'source_task_id' => 'source', 'prompt' => 'Continue the camera move',
+            'duration_seconds' => 3, 'reference_image_urls' => ['https://file.runapi.ai/reference.png']]);
+        $generation = json_decode((string) $transport->requests[0]->getBody(), true, flags: JSON_THROW_ON_ERROR);
+        $continuation = json_decode((string) $transport->requests[1]->getBody(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame(['https://file.runapi.ai/source.mp4'], $generation['reference_video_urls']);
+        self::assertArrayNotHasKey('duration_seconds', $generation);
+        self::assertSame('source', $continuation['source_task_id']);
+        self::assertSame(3, $continuation['duration_seconds']);
+        self::assertSame('/api/v1/gemini_omni/extend_video', $transport->requests[1]->getUri()->getPath());
+        self::assertSame('/api/v1/gemini_omni/extend_video/continued', $transport->requests[2]->getUri()->getPath());
+        self::assertSame('https://file.runapi.ai/full.mp4', $result->videos[0]->url);
+    }
+
     public function testExposesTypedResources(): void
     {
         $client = new GeminiOmniClient(new ClientOptions(apiKey: 'k', httpClient: new QueueHttpClient([]), maxRetries: 0));

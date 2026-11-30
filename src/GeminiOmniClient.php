@@ -8,6 +8,7 @@ use RunApi\Core\BaseClient;
 use RunApi\Core\ClientOptions;
 use RunApi\GeminiOmni\Resources\CreateAudio;
 use RunApi\GeminiOmni\Resources\CreateCharacter;
+use RunApi\GeminiOmni\Resources\ExtendVideo;
 use RunApi\GeminiOmni\Resources\TextToVideo;
 
 /**
@@ -20,6 +21,8 @@ final class GeminiOmniClient extends BaseClient
 {
     /** Text to video operations for Gemini Omni. */
     public readonly TextToVideo $textToVideo;
+    /** Flash 1.2 video continuation operations. */
+    public readonly ExtendVideo $extendVideo;
     /** Create audio operations for Gemini Omni. */
     public readonly CreateAudio $createAudio;
     /** Create character operations for Gemini Omni. */
@@ -29,6 +32,7 @@ final class GeminiOmniClient extends BaseClient
     public function __construct(ClientOptions $options = new ClientOptions())
     {
         parent::__construct($options);
+        $this->extendVideo = ExtendVideo::fromHttp($this->http);
         $this->textToVideo = TextToVideo::fromHttp($this->http);
         $this->createAudio = CreateAudio::fromHttp($this->http);
         $this->createCharacter = CreateCharacter::fromHttp($this->http);
